@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bomba Sorteos | Tu Dinero en un boom</title>
+    
+    <!-- Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --color-primary: #FF4136;
+            --color-primary-dark: #E02A20;
+            --color-secondary: #FFCC00;
+            --color-dark: #333333;
+            --color-light: #F5F5F5;
+        }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #f8f9fa; 
+            color: var(--color-dark); 
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 { 
+            font-family: 'Montserrat', sans-serif; 
+            font-weight: 700; 
+        }
+        .btn-primary { 
+            background-color: var(--color-primary); 
+            border-color: var(--color-primary); 
+            color: white; 
+            transition: all 0.3s ease; 
+        }
+        .btn-primary:hover { 
+            background-color: var(--color-primary-dark); 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+        }
+        .raffle-grid { 
+            display: grid; 
+            grid-template-columns: repeat(10, 1fr); 
+            gap: 2px; 
+            max-width: 350px; 
+            margin: 0 auto; 
+        }
+        .raffle-number { 
+            aspect-ratio: 1; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background-color: white; 
+            border: 1px solid #ddd; 
+            font-weight: 500; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            font-size: 14px; 
+            border-radius: 4px;
+        }
+        .raffle-number:hover { 
+            background-color: #f0f0f0; 
+        }
+        .raffle-number.selected { 
+            background-color: var(--color-primary); 
+            color: white; 
+            transform: scale(1.05); 
+        }
+        .raffle-number.sold { 
+            background-color: #e0e0e0; 
+            color: #999; 
+            cursor: not-allowed; 
+            text-decoration: line-through; 
+        }
+        .raffle-number.reserved { 
+            background-color: #fff3cd; 
+            color: #856404; 
+            border-color: #ffeaa7; 
+        }
+        .raffle-card { 
+            border-radius: 8px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); 
+            transition: all 0.3s ease; 
+            position: relative; 
+        }
+        .raffle-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); 
+        }
+        .raffle-header { 
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%); 
+            color: white; 
+            padding: 15px; 
+        }
+        .whatsapp-button { 
+            background-color: #25D366; 
+            color: white; 
+            border-radius: 50px; 
+            padding: 10px 20px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-weight: 600; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 8px rgba(37, 211, 102, 0.3); 
+        }
+        .whatsapp-button:hover { 
+            background-color: #128C7E; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 12px rgba(37, 211, 102, 0.4); 
+        }
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+        }
+        .cart-modal.active {
+            right: 0;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+        .overlay.active {
+            display: block;
+        }
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .admin-panel {
+            display: none;
+        }
+        .admin-panel.active {
+            display: block;
+        }
+        .public-view.active {
+            display: block;
+        }
+        .public-view:not(.active) {
+            display: none;
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #10b981;
+            transition: width 0.3s ease;
+        }
+        .floating-cart {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--color-primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255, 65, 54, 0.3);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        .floating-cart:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 65, 54, 0.4);
+        }
+        .image-upload-container {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .image-upload-container:hover {
+            border-color: var(--color-primary);
+            background-color: #f9f9f9;
+        }
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 10px auto;
+            display: none;
+        }
+        .image-preview.visible {
+            display: block;
+        }
+        .status-active {
+            background-color: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-completed {
+            background-color: #6b7280;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-upcoming {
+            background-color: #f59e0b;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .admin-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+        .admin-table tr:hover {
+            background-color: #f9fafb;
+        }
+        .logo-img {
+            height: 50px;
+            object-fit: contain;
+        }
+        .hero-small {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .hero-small h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .hero-small p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .hero-small .btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        .alert-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            min-width: 300px;
+            max-width: 400px;
+            z-index: 2000;
+            display: none;
+            border-left: 4px solid #FF4136;
+        }
+        .alert-box.success {
+            border-left-color: #10b981;
+        }
+        .alert-box.warning {
+            border-left-color: #f59e0b;
+        }
+        .alert-box.error {
+            border-left-color: #ef4444;
+        }
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .alert-icon {
+            font-size: 24px;
+        }
+        .alert-text {
+            flex: 1;
+        }
+        .alert-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-red-500 mb-4"></div>
+        <p class="text-lg font-medium text-gray-700">Cargando...</p>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert-box">
+        <div class="alert-content">
+            <div id="alert-icon" class="alert-icon"></div>
+            <div class="alert-text">
+                <h4 id="alert-title" class="font-bold"></h4>
+                <p id="alert-message" class="text-sm text-gray-600"></p>
+            </div>
+            <button id="alert-close" class="alert-close">&times;</button>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <!-- Navbar -->
+        <nav class="bg-white shadow-sm py-3 sticky top-0 z-50">
+            <div class="container mx-auto px-4 flex justify-between items-center">
+                <a class="navbar-brand flex items-center cursor-pointer" id="home-link">
+                    <div class="logo-container mr-2">
+                        <div style="
+                            width: 50px;
+                            height: 50px;
+                            background: linear-gradient(135deg, #FF4136 0%, #E02A20 100%);
+                            border-radius: 8px;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            color: white;
+                            font-weight: bold;
+                            font-family: 'Montserrat', sans-serif;
+                            padding: 5px;
+                        ">
+                            <div style="font-size: 10px; line-height: 1;">BOMBA</div>
+                            <div style="font-size: 12px; line-height: 1;">SORTEOS</div>
+                            <div style="font-size: 16px; line-height: 1; margin-top: 2px;">777</div>
+                        </div>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">Bomba Sorteos</span>
+                </a>
+                <div class="hidden md:flex space-x-6">
+                    <a href="javascript:void(0)" class="text-gray-700 hover:text-red-500 transition nav-link active" data-view="public">Inicio</a>
+                    <a href="javascript:void(0)" class="text-gray-700 hover:text-red-500 transition nav-link" data-view="admin" id="admin-nav-link" style="display:none;">Admin</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="javascript:void(0)" id="cart-button" class="text-gray-700 hover:text-red-500 relative">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+                    </a>
+                    <button id="login-button" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition hidden md:block">
+                        <i class="fas fa-user mr-2"></i>Ingresar
+                    </button>
+                    <button id="logout-button" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition hidden">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                    </button>
+                    <button class="md:hidden text-gray-700 focus:outline-none" id="menu-toggle">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden bg-white px-4 pt-2 pb-4 shadow-inner">
+                <a href="javascript:void(0)" class="block py-2 text-gray-700 hover:text-red-500 transition nav-link active" data-view="public">Inicio</a>
+                <a href="javascript:void(0)" class="block py-2 text-gray-700 hover:text-red-500 transition nav-link" data-view="admin" id="mobile-admin-nav-link" style="display:none;">Admin</a>
+                <button id="mobile-login-button" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition mt-2 w-full">
+                    <i class="fas fa-user mr-2"></i>Ingresar
+                </button>
+                <button id="mobile-logout-button" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition mt-2 w-full" style="display:none;">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Public View -->
+        <div id="public-view" class="public-view active">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 text-white hero-small">
+                <div class="container mx-auto px-4 text-center">
+                    <h1 class="text-2xl md:text-3xl font-bold mb-2 animate__animated animate__fadeIn">¡Sorteos Explosivos!</h1>
+                    <p class="text-base md:text-lg mb-4 animate__animated animate__fadeIn animate__delay-1s">Participa en nuestras rifas y obtén la oportunidad de ganar increíbles premios</p>
+                    <div class="flex flex-col md:flex-row justify-center space-y-2 md:space-y-0 md:space-x-3 animate__animated animate__fadeIn animate__delay-2s">
+                        <button class="bg-white text-red-600 font-bold py-2 px-4 rounded-md hover:bg-gray-100 transition shadow text-sm" onclick="scrollToRaffles()">
+                            Ver Sorteos Activos
+                        </button>
+                        <a href="#sorteos-destacados" class="bg-yellow-400 text-red-700 font-bold py-2 px-4 rounded-md hover:bg-yellow-500 transition shadow text-sm text-center">
+                            Sorteos Destacados
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Raffles Section -->
+            <section class="py-12 bg-gray-100" id="sorteos-destacados">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold mb-8 text-center">Sorteos Activos</h2>
+                    
+                    <div id="raffles-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="text-center p-8">
+                            <i class="fas fa-spinner fa-spin text-4xl text-red-500 mb-4"></i>
+                            <p class="text-gray-500">Cargando sorteos...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Recent Winners -->
+            <section class="py-12 bg-white">
+                <div class="container mx-auto px-4">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-bold">Ganadores Recientes</h2>
+                        <button id="edit-winners-btn" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition hidden">
+                            <i class="fas fa-edit mr-2"></i>Editar Ganadores
+                        </button>
+                    </div>
+                    
+                    <div id="winners-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Los ganadores se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ticket Verification -->
+            <section class="py-12 bg-gray-900 text-white">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold mb-8 text-center">Verificar Ticket</h2>
+                    
+                    <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6 text-gray-800">
+                        <div class="mb-4">
+                            <label for="ticket-id" class="block text-sm font-medium text-gray-700 mb-2">Introduce el ID de tu ticket</label>
+                            <input type="text" id="ticket-id" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Ejemplo: BS-2025-12345">
+                        </div>
+                        <button id="verify-ticket" class="w-full bg-red-500 text-white font-medium py-3 rounded-md hover:bg-red-600 transition">
+                            Verificar Ticket
+                        </button>
+                        <div id="verification-result" class="mt-4 hidden p-4 rounded-md"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How it works -->
+            <section class="py-12 bg-gray-100">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold mb-8 text-center">¿Cómo Funciona?</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="bg-red-500 w-16 h-16 rounded-full flex items-center justify-center text-white text-3xl mx-auto mb-4">
+                                <i class="fas fa-dice"></i>
+                            </div>
+                            <h3 class="font-bold text-xl mb-2">1. Elige tus números</h3>
+                            <p class="text-gray-600">Selecciona tus números favoritos del 00 al 99 en la cuadrícula o usa selección aleatoria.</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="bg-red-500 w-16 h-16 rounded-full flex items-center justify-center text-white text-3xl mx-auto mb-4">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <h3 class="font-bold text-xl mb-2">2. Realiza el pago</h3>
+                            <p class="text-gray-600">Paga de forma seguro a través de nuestras múltiples opciones de pago, incluyendo WhatsApp.</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="bg-red-500 w-16 h-16 rounded-full flex items-center justify-center text-white text-3xl mx-auto mb-4">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <h3 class="font-bold text-xl mb-2">3. ¡Espera el sorteo!</h3>
+                            <p class="text-gray-600">Recibirás notificaciones por email y push cuando el sorteo comience. ¡Buena suerte!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="py-16 bg-gradient-to-r from-red-600 to-red-700 text-white">
+                <div class="container mx-auto px-4 text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">¡No esperes más para ganar!</h2>
+                    <p class="text-lg mb-8 max-w-2xl mx-auto">Participa ahora en nuestros sorteos y obtén la oportunidad de llevarte increíbles premios. Cuantos más números compres, mayores descuentos obtendrás.</p>
+                    <button onclick="scrollToRaffles()" class="bg-white text-red-600 font-bold py-3 px-8 rounded-md text-lg hover:bg-gray-100 transition shadow-lg">
+                        Participar Ahora
+                    </button>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="bg-gray-900 text-white pt-12 pb-6">
+                <div class="container mx-auto px-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Bomba Sorteos</h3>
+                            <p class="text-gray-400 mb-4">La plataforma líder de rifas y sorteos en línea.</p>
+                            <div class="flex space-x-4">
+                                <a href="https://facebook.com" target="_blank" class="text-gray-400 hover:text-white transition">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="https://instagram.com" target="_blank" class="text-gray-400 hover:text-white transition">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Enlaces Rápidos</h3>
+                            <ul class="space-y-2">
+                                <li><a href="#sorteos-destacados" class="text-gray-400 hover:text-white transition">Sorteos Activos</a></li>
+                                <li><a href="#winners" class="text-gray-400 hover:text-white transition">Ganadores</a></li>
+                                <li><a href="#verification" class="text-gray-400 hover:text-white transition">Verificar Ticket</a></li>
+                                <li><a href="#" class="text-gray-400 hover:text-white transition">FAQ</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Legal</h3>
+                            <ul class="space-y-2">
+                                <li><a href="#" class="text-gray-400 hover:text-white transition">Términos y Condiciones</a></li>
+                                <li><a href="#" class="text-gray-400 hover:text-white transition">Política de Privacidad</a></li>
+                                <li><a href="#" class="text-gray-400 hover:text-white transition">Política de Reembolsos</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Contacto</h3>
+                            <ul class="space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fab fa-instagram mr-2 text-red-500"></i>
+                                    <a href="https://instagram.com/bombasorteos" target="_blank" class="text-gray-400 hover:text-white transition">@bombasorteos</a>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fab fa-facebook-f mr-2 text-red-500"></i>
+                                    <a href="https://facebook.com" target="_blank" class="text-gray-400 hover:text-white transition">Santiago Berrío</a>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fab fa-whatsapp mr-2 text-red-500"></i>
+                                    <a href="https://wa.link/26kdam" target="_blank" class="text-gray-400 hover:text-white transition">+573215714548</a>
+                                </li>
+                                <li class="mt-4">
+                                    <a href="https://wa.link/26kdam" target="_blank" class="whatsapp-button flex items-center justify-center">
+                                        <i class="fab fa-whatsapp"></i>
+                                        <span>Comprar por WhatsApp</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-gray-800 pt-6 text-center text-gray-400 text-sm">
+                        <p>&copy; 2025 Bomba Sorteos. Todos los derechos reservados.</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Admin View -->
+        <div id="admin-view" class="admin-panel">
+            <div class="bg-gray-800 text-white py-8">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-3xl font-bold mb-2">Panel de Administración</h1>
+                    <p class="text-gray-300">Gestiona sorteos, usuarios, ganadores y realiza backups</p>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-4 py-8">
+                <!-- Backup Section -->
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6 border-b">
+                        <h2 class="text-2xl font-bold">Backup Manual</h2>
+                        <p class="text-gray-600 mt-1">Realiza copias de seguridad de todos los datos del sistema</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-gray-50 p-6 rounded-lg border">
+                                <h3 class="font-bold mb-2">Descargar Backup</h3>
+                                <p class="text-sm text-gray-600 mb-4">Guarda una copia de seguridad completa en tu computadora</p>
+                                <button id="download-backup" class="w-full bg-blue-500 text-white font-medium py-2 rounded-md hover:bg-blue-600 transition">
+                                    <i class="fas fa-download mr-2"></i>Descargar Backup
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 p-6 rounded-lg border">
+                                <h3 class="font-bold mb-2">Restaurar Backup</h3>
+                                <p class="text-sm text-gray-600 mb-4">Carga un backup anterior para restaurar datos</p>
+                                <input type="file" id="restore-file" class="hidden" accept=".json">
+                                <button id="restore-backup" class="w-full bg-green-500 text-white font-medium py-2 rounded-md hover:bg-green-600 transition">
+                                    <i class="fas fa-upload mr-2"></i>Restaurar Backup
+                                </button>
+                            </div>
+                            <div class="bg-gray-50 p-6 rounded-lg border">
+                                <h3 class="font-bold mb-2">Backup Automático</h3>
+                                <p class="text-sm text-gray-600 mb-4">Último backup: <span id="last-backup-time">Nunca</span></p>
+                                <button id="auto-backup" class="w-full bg-purple-500 text-white font-medium py-2 rounded-md hover:bg-purple-600 transition">
+                                    <i class="fas fa-sync mr-2"></i>Backup Automático
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm text-gray-500">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span>Los backups incluyen: Sorteos, Ganadores, Configuraciones y Datos de Usuarios</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold mb-2">Total Sorteos</h3>
+                        <p class="text-3xl font-bold text-red-600" id="total-raffles">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold mb-2">Ventas Hoy</h3>
+                        <p class="text-3xl font-bold text-green-600" id="sales-today">$0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold mb-2">Usuarios Activos</h3>
+                        <p class="text-3xl font-bold text-blue-600" id="active-users">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold mb-2">Números Vendidos</h3>
+                        <p class="text-3xl font-bold text-purple-600" id="sold-numbers">0</p>
+                    </div>
+                </div>
+
+                <!-- Winners Management -->
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6 border-b">
+                        <h2 class="text-2xl font-bold">Gestión de Ganadores</h2>
+                        <p class="text-gray-600 mt-1">Agrega y edita los ganadores recientes</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-6">
+                            <button id="add-winner-btn" class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition">
+                                <i class="fas fa-plus mr-2"></i>Agregar Ganador
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Premio</th>
+                                        <th>Número Ganador</th>
+                                        <th>Fecha</th>
+                                        <th>Verificación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="winners-admin-table">
+                                    <!-- Ganadores se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raffles Management -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Gestión de Sorteos</h2>
+                    <button id="create-raffle-btn" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition">
+                        <i class="fas fa-plus mr-2"></i>Nuevo Sorteo
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Estado</th>
+                                        <th>Precio</th>
+                                        <th>Vendidos</th>
+                                        <th>Fecha Sorteo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-raffles-table">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-8 text-gray-500">
+                                            <i class="fas fa-spinner fa-spin mr-2"></i> Cargando sorteos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Raffle Create/Edit Modal -->
+        <div class="modal w-full max-w-4xl bg-white rounded-lg shadow-lg" id="raffle-edit-modal">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="raffle-modal-title" class="text-2xl font-bold">Nuevo Sorteo</h3>
+                    <button class="close-modal text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="raffle-form">
+                    <input type="hidden" id="raffle-id">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Sorteo *</label>
+                            <input type="text" id="raffle-name" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Precio por Número ($) *</label>
+                            <input type="number" id="raffle-price" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" min="1" step="0.01" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha del Sorteo *</label>
+                            <input type="datetime-local" id="raffle-date" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                            <select id="raffle-status" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500">
+                                <option value="active">Activo</option>
+                                <option value="upcoming">Próximo</option>
+                                <option value="completed">Completado</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Descripción *</label>
+                        <textarea id="raffle-description" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Premio Principal</label>
+                        <input type="text" id="raffle-prize" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Imagen del Sorteo *</label>
+                        <div class="image-upload-container" id="image-upload-container">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                            <p class="text-gray-600">Haz clic o arrastra una imagen para subir</p>
+                            <p class="text-sm text-gray-500 mt-1">Tamaño recomendado: 800x600px</p>
+                            <input type="file" id="image-upload" accept="image/*" class="hidden">
+                        </div>
+                        <div class="mt-4">
+                            <img id="image-preview" class="image-preview rounded-lg">
+                            <input type="hidden" id="raffle-image-url">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Números Vendidos/Reservados</label>
+                        <div class="bg-gray-50 p-4 rounded-md">
+                            <p class="text-sm text-gray-600 mb-3">Selecciona los números que ya están vendidos o reservados:</p>
+                            <div id="numbers-grid" class="raffle-grid mb-3"></div>
+                            <div class="flex space-x-4">
+                                <button type="button" id="select-all-sold" class="bg-gray-200 text-gray-800 px-3 py-1 rounded text-sm hover:bg-gray-300">
+                                    Seleccionar Todos
+                                </button>
+                                <button type="button" id="clear-selected-sold" class="bg-gray-200 text-gray-800 px-3 py-1 rounded text-sm hover:bg-gray-300">
+                                    Limpiar Selección
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-3">
+                                <span id="selected-sold-count">0</span> números seleccionados como vendidos/reservados
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" class="close-modal bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 transition">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="save-raffle-btn" class="bg-red-500 text-white px-6 py-3 rounded-md hover:bg-red-600 transition">
+                            Guardar Sorteo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Winner Edit Modal -->
+        <div class="modal w-full max-w-2xl bg-white rounded-lg shadow-lg" id="winner-edit-modal">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="winner-modal-title" class="text-2xl font-bold">Nuevo Ganador</h3>
+                    <button class="close-modal text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="winner-form">
+                    <input type="hidden" id="winner-id">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Ganador *</label>
+                            <input type="text" id="winner-name" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Premio Ganado *</label>
+                            <input type="text" id="winner-prize" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Número Ganador *</label>
+                            <input type="text" id="winner-number" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Ej: 42" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha del Sorteo *</label>
+                            <input type="date" id="winner-date" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">URL de Verificación</label>
+                        <input type="url" id="winner-verification" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="https://instagram.com/p/...">
+                        <p class="text-sm text-gray-500 mt-1">Enlace a publicación de Instagram o Facebook que verifique el ganador</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Comprobante (Imagen)</label>
+                        <div class="image-upload-container" id="winner-image-upload-container">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                            <p class="text-gray-600">Subir imagen del comprobante</p>
+                            <input type="file" id="winner-image-upload" accept="image/*" class="hidden">
+                        </div>
+                        <div class="mt-4">
+                            <img id="winner-image-preview" class="image-preview rounded-lg">
+                            <input type="hidden" id="winner-image-url">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" class="close-modal bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 transition">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="save-winner-btn" class="bg-red-500 text-white px-6 py-3 rounded-md hover:bg-red-600 transition">
+                            Guardar Ganador
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cart Modal -->
+        <div class="cart-modal" id="cart-modal">
+            <div class="p-6 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Tu Carrito</h3>
+                    <button id="close-cart" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="cart-items" class="flex-grow overflow-y-auto mb-4">
+                    <p class="text-gray-500 text-center py-8">Tu carrito está vacío</p>
+                </div>
+                <div class="border-t pt-4">
+                    <div class="flex justify-between mb-4">
+                        <span class="font-bold">Total:</span>
+                        <span id="cart-total" class="font-bold text-red-600">$0</span>
+                    </div>
+                    <button id="checkout-button" class="w-full bg-red-500 text-white font-medium py-3 rounded-md hover:bg-red-600 transition">
+                        Proceder al Pago
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+
+        <!-- Floating Cart Button -->
+        <div class="floating-cart" id="floating-cart">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="floating-cart-count" class="absolute -top-1 -right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+        </div>
+
+        <!-- Raffle View Modal -->
+        <div class="modal w-full max-w-4xl bg-white rounded-lg shadow-lg" id="raffle-view-modal">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="view-modal-title" class="text-2xl font-bold"></h3>
+                    <button class="close-modal text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <img id="view-modal-image" src="" alt="" class="w-full h-64 object-cover rounded-lg mb-4">
+                        <div id="view-modal-description" class="text-gray-600 mb-4"></div>
+                        <div class="mb-4">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium">Progreso</span>
+                                <span id="view-progress-text" class="text-sm font-medium">0/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="view-progress-fill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-600 mb-6">
+                            <div>
+                                <i class="fas fa-calendar-alt mr-2"></i>
+                                <span id="view-modal-date"></span>
+                            </div>
+                            <div>
+                                <i class="fas fa-dollar-sign mr-2"></i>
+                                <span id="view-modal-price"></span> por número
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="bg-blue-50 p-4 rounded-md">
+                                <p class="text-sm font-medium text-blue-800 mb-1">Premio Principal</p>
+                                <p id="view-modal-prize" class="text-lg font-bold text-blue-900"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Selecciona tus números (00-99)</h4>
+                        <div id="view-numbers-grid" class="raffle-grid mb-6"></div>
+                        <div class="flex justify-between mb-4">
+                            <span>Números seleccionados:</span>
+                            <span id="view-selected-count" class="font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between mb-4">
+                            <span>Total a pagar:</span>
+                            <span id="view-selected-total" class="font-bold text-red-600">$0</span>
+                        </div>
+                        <div class="flex space-x-4 mb-6">
+                            <button id="view-quick-pick" class="flex-1 bg-gray-200 text-gray-800 font-medium py-2 rounded-md hover:bg-gray-300 transition">
+                                Aleatorio
+                            </button>
+                            <button id="view-clear-selection" class="flex-1 bg-gray-200 text-gray-800 font-medium py-2 rounded-md hover:bg-gray-300 transition">
+                                Limpiar
+                            </button>
+                        </div>
+                        <button id="view-add-to-cart" class="w-full bg-red-500 text-white font-medium py-3 rounded-md hover:bg-red-600 transition">
+                            Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Modal -->
+        <div class="modal w-full max-w-md bg-white rounded-lg shadow-lg" id="login-modal">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Iniciar Sesión</h3>
+                    <button class="close-modal text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="login-email" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña</label>
+                        <input type="password" id="login-password" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-red-500 text-white font-medium py-3 rounded-md hover:bg-red-600 transition">
+                        Ingresar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SISTEMA DE ALMACENAMIENTO LOCAL
+        // ============================================
+        class LocalStorageManager {
+            constructor() {
+                this.initializeDefaultData();
+            }
+            
+            initializeDefaultData() {
+                // Datos iniciales si no existen
+                if (!localStorage.getItem('raffles')) {
+                    const defaultRaffles = [
+                        {
+                            id: "1",
+                            name: "iPhone 15 Pro Max",
+                            description: "Nuevo iPhone 15 Pro Max 256GB en color Natural Titanium. Incluye cargador y funda original.",
+                            price: 5.00,
+                            totalNumbers: 100,
+                            soldNumbers: ["15", "42", "78", "89", "23", "56", "34", "67", "12", "99"],
+                            reservedNumbers: ["01", "02", "03"],
+                            image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                            date: "2025-05-15T20:00:00",
+                            status: "active",
+                            prize: "iPhone 15 Pro Max 256GB",
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString()
+                        },
+                        {
+                            id: "2",
+                            name: "MacBook Pro M3",
+                            description: "MacBook Pro 14\" con chip M3, 16GB RAM, 512GB SSD. Perfecta para trabajo y creatividad.",
+                            price: 10.00,
+                            totalNumbers: 100,
+                            soldNumbers: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
+                            reservedNumbers: ["50", "51", "52"],
+                            image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                            date: "2025-05-20T18:00:00",
+                            status: "active",
+                            prize: "MacBook Pro 14\" M3",
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('raffles', JSON.stringify(defaultRaffles));
+                }
+                
+                if (!localStorage.getItem('winners')) {
+                    const defaultWinners = [
+                        {
+                            id: "1",
+                            name: "Carlos M.",
+                            prize: "iPhone 15 Pro Max",
+                            number: "42",
+                            date: "2025-04-10",
+                            verification: "https://instagram.com/p/C5qW3XvOQZ/",
+                            image: "",
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: "2",
+                            name: "Ana P.",
+                            prize: "MacBook Pro M3",
+                            number: "17",
+                            date: "2025-03-28",
+                            verification: "https://facebook.com/photo?fbid=123456789",
+                            image: "",
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('winners', JSON.stringify(defaultWinners));
+                }
+                
+                if (!localStorage.getItem('users')) {
+                    const defaultUsers = [
+                        {
+                            id: "admin123",
+                            email: "admin@bombasorteos.com",
+                            password: "admin123",
+                            role: "admin",
+                            name: "Administrador",
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem('users', JSON.stringify(defaultUsers));
+                }
+                
+                if (!localStorage.getItem('cart')) {
+                    localStorage.setItem('cart', JSON.stringify([]));
+                }
+                
+                if (!localStorage.getItem('lastBackup')) {
+                    localStorage.setItem('lastBackup', new Date().toISOString());
+                }
+            }
+            
+            // Métodos para sorteos
+            getRaffles() {
+                return JSON.parse(localStorage.getItem('raffles') || '[]');
+            }
+            
+            saveRaffles(raffles) {
+                localStorage.setItem('raffles', JSON.stringify(raffles));
+            }
+            
+            getRaffle(id) {
+                const raffles = this.getRaffles();
+                return raffles.find(r => r.id === id);
+            }
+            
+            saveRaffle(raffle) {
+                const raffles = this.getRaffles();
+                const index = raffles.findIndex(r => r.id === raffle.id);
+                
+                if (index !== -1) {
+                    raffles[index] = raffle;
+                } else {
+                    raffles.push(raffle);
+                }
+                
+                this.saveRaffles(raffles);
+                return raffle;
+            }
+            
+            deleteRaffle(id) {
+                const raffles = this.getRaffles();
+                const filtered = raffles.filter(r => r.id !== id);
+                this.saveRaffles(filtered);
+                return filtered;
+            }
+            
+            // Métodos para ganadores
+            getWinners() {
+                return JSON.parse(localStorage.getItem('winners') || '[]');
+            }
+            
+            saveWinners(winners) {
+                localStorage.setItem('winners', JSON.stringify(winners));
+            }
+            
+            saveWinner(winner) {
+                const winners = this.getWinners();
+                const index = winners.findIndex(w => w.id === winner.id);
+                
+                if (index !== -1) {
+                    winners[index] = winner;
+                } else {
+                    winners.push(winner);
+                }
+                
+                this.saveWinners(winners);
+                return winner;
+            }
+            
+            deleteWinner(id) {
+                const winners = this.getWinners();
+                const filtered = winners.filter(w => w.id !== id);
+                this.saveWinners(filtered);
+                return filtered;
+            }
+            
+            // Métodos para usuarios
+            getUsers() {
+                return JSON.parse(localStorage.getItem('users') || '[]');
+            }
+            
+            getUserByEmail(email) {
+                const users = this.getUsers();
+                return users.find(u => u.email === email);
+            }
+            
+            // Métodos para carrito
+            getCart() {
+                return JSON.parse(localStorage.getItem('cart') || '[]');
+            }
+            
+            saveCart(cart) {
+                localStorage.setItem('cart', JSON.stringify(cart));
+            }
+            
+            clearCart() {
+                localStorage.setItem('cart', JSON.stringify([]));
+            }
+            
+            // Métodos para backup
+            getLastBackup() {
+                return localStorage.getItem('lastBackup');
+            }
+            
+            updateLastBackup() {
+                localStorage.setItem('lastBackup', new Date().toISOString());
+            }
+            
+            // Exportar todos los datos
+            exportAllData() {
+                return {
+                    raffles: this.getRaffles(),
+                    winners: this.getWinners(),
+                    users: this.getUsers(),
+                    cart: this.getCart(),
+                    lastBackup: this.getLastBackup(),
+                    timestamp: new Date().toISOString(),
+                    version: '2.0'
+                };
+            }
+            
+            // Importar datos
+            importAllData(data) {
+                if (data.raffles) localStorage.setItem('raffles', JSON.stringify(data.raffles));
+                if (data.winners) localStorage.setItem('winners', JSON.stringify(data.winners));
+                if (data.users) localStorage.setItem('users', JSON.stringify(data.users));
+                if (data.cart) localStorage.setItem('cart', JSON.stringify(data.cart));
+                if (data.lastBackup) localStorage.setItem('lastBackup', data.lastBackup);
+                else localStorage.setItem('lastBackup', new Date().toISOString());
+            }
+        }
+
+        // ============================================
+        // SISTEMA DE ALERTAS
+        // ============================================
+        class AlertSystem {
+            constructor() {
+                this.alertBox = document.getElementById('alert-box');
+                this.alertIcon = document.getElementById('alert-icon');
+                this.alertTitle = document.getElementById('alert-title');
+                this.alertMessage = document.getElementById('alert-message');
+                this.alertClose = document.getElementById('alert-close');
+                
+                this.setupEvents();
+            }
+            
+            setupEvents() {
+                this.alertClose.addEventListener('click', () => this.hide());
+                
+                // Auto cerrar después de 5 segundos
+                setInterval(() => {
+                    if (this.alertBox.style.display === 'block') {
+                        this.hide();
+                    }
+                }, 5000);
+            }
+            
+            show(type, title, message) {
+                // Configurar tipo de alerta
+                this.alertBox.className = `alert-box ${type}`;
+                
+                // Configurar icono
+                const icons = {
+                    success: '✓',
+                    error: '✗',
+                    warning: '⚠',
+                    info: 'ℹ'
+                };
+                
+                this.alertIcon.textContent = icons[type] || 'ℹ';
+                this.alertIcon.className = `alert-icon ${type === 'success' ? 'text-green-500' : type === 'error' ? 'text-red-500' : type === 'warning' ? 'text-yellow-500' : 'text-blue-500'}`;
+                
+                // Configurar contenido
+                this.alertTitle.textContent = title;
+                this.alertMessage.textContent = message;
+                
+                // Mostrar
+                this.alertBox.style.display = 'block';
+                
+                // Animación de entrada
+                setTimeout(() => {
+                    this.alertBox.style.opacity = '1';
+                    this.alertBox.style.transform = 'translateX(0)';
+                }, 10);
+            }
+            
+            hide() {
+                this.alertBox.style.opacity = '0';
+                this.alertBox.style.transform = 'translateX(100px)';
+                setTimeout(() => {
+                    this.alertBox.style.display = 'none';
+                }, 300);
+            }
+            
+            success(title, message) {
+                this.show('success', title, message);
+            }
+            
+            error(title, message) {
+                this.show('error', title, message);
+            }
+            
+            warning(title, message) {
+                this.show('warning', title, message);
+            }
+            
+            info(title, message) {
+                this.show('info', title, message);
+            }
+        }
+
+        // ============================================
+        // SISTEMA DE CARGA
+        // ============================================
+        class LoadingSystem {
+            constructor() {
+                this.loadingOverlay = document.getElementById('loading-overlay');
+            }
+            
+            show(message = 'Cargando...') {
+                document.querySelector('#loading-overlay p').textContent = message;
+                this.loadingOverlay.style.display = 'flex';
+            }
+            
+            hide() {
+                this.loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // APLICACIÓN PRINCIPAL
+        // ============================================
+        class BombaSorteosApp {
+            constructor() {
+                this.storage = new LocalStorageManager();
+                this.alert = new AlertSystem();
+                this.loading = new LoadingSystem();
+                
+                // Estado de la aplicación
+                this.state = {
+                    currentUser: null,
+                    raffles: [],
+                    winners: [],
+                    cart: this.storage.getCart(),
+                    currentRaffle: null,
+                    selectedNumbers: [],
+                    soldNumbersSelection: [],
+                    isEditing: false,
+                    isEditingWinner: false
+                };
+                
+                this.setupElements();
+                this.setupEventListeners();
+                this.initApp();
+            }
+            
+            setupElements() {
+                // Obtener todos los elementos DOM necesarios
+                this.elements = {
+                    // Vistas
+                    publicView: document.getElementById('public-view'),
+                    adminView: document.getElementById('admin-view'),
+                    
+                    // Listas
+                    rafflesList: document.getElementById('raffles-list'),
+                    winnersList: document.getElementById('winners-list'),
+                    adminRafflesTable: document.getElementById('admin-raffles-table'),
+                    winnersAdminTable: document.getElementById('winners-admin-table'),
+                    
+                    // Carrito
+                    cartCount: document.getElementById('cart-count'),
+                    floatingCartCount: document.getElementById('floating-cart-count'),
+                    cartModal: document.getElementById('cart-modal'),
+                    cartItems: document.getElementById('cart-items'),
+                    cartTotal: document.getElementById('cart-total'),
+                    
+                    // Modales
+                    overlay: document.getElementById('overlay'),
+                    raffleEditModal: document.getElementById('raffle-edit-modal'),
+                    winnerEditModal: document.getElementById('winner-edit-modal'),
+                    raffleViewModal: document.getElementById('raffle-view-modal'),
+                    loginModal: document.getElementById('login-modal'),
+                    
+                    // Grids
+                    numbersGrid: document.getElementById('numbers-grid'),
+                    viewNumbersGrid: document.getElementById('view-numbers-grid'),
+                    
+                    // Upload
+                    imageUpload: document.getElementById('image-upload'),
+                    imagePreview: document.getElementById('image-preview'),
+                    imageUploadContainer: document.getElementById('image-upload-container'),
+                    
+                    // Botones
+                    createRaffleBtn: document.getElementById('create-raffle-btn'),
+                    addWinnerBtn: document.getElementById('add-winner-btn'),
+                    cartButton: document.getElementById('cart-button'),
+                    floatingCart: document.getElementById('floating-cart'),
+                    closeCart: document.getElementById('close-cart'),
+                    loginButton: document.getElementById('login-button'),
+                    logoutButton: document.getElementById('logout-button'),
+                    mobileLoginButton: document.getElementById('mobile-login-button'),
+                    mobileLogoutButton: document.getElementById('mobile-logout-button'),
+                    menuToggle: document.getElementById('menu-toggle'),
+                    mobileMenu: document.getElementById('mobile-menu'),
+                    
+                    // Navegación
+                    homeLink: document.getElementById('home-link'),
+                    navLinks: document.querySelectorAll('.nav-link'),
+                    adminNavLink: document.getElementById('admin-nav-link'),
+                    mobileAdminNavLink: document.getElementById('mobile-admin-nav-link'),
+                    
+                    // Verificación
+                    verifyTicketBtn: document.getElementById('verify-ticket'),
+                    verificationResult: document.getElementById('verification-result'),
+                    
+                    // Backup
+                    downloadBackupBtn: document.getElementById('download-backup'),
+                    restoreBackupBtn: document.getElementById('restore-backup'),
+                    autoBackupBtn: document.getElementById('auto-backup'),
+                    restoreFileInput: document.getElementById('restore-file'),
+                    lastBackupTime: document.getElementById('last-backup-time'),
+                    
+                    // Stats
+                    totalRaffles: document.getElementById('total-raffles'),
+                    salesToday: document.getElementById('sales-today'),
+                    activeUsers: document.getElementById('active-users'),
+                    soldNumbers: document.getElementById('sold-numbers'),
+                    
+                    // Contadores
+                    selectedSoldCount: document.getElementById('selected-sold-count'),
+                    selectAllSoldBtn: document.getElementById('select-all-sold'),
+                    clearSelectedSoldBtn: document.getElementById('clear-selected-sold')
+                };
+            }
+            
+            setupEventListeners() {
+                // Navegación
+                this.elements.navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        const view = e.target.dataset.view;
+                        this.showView(view);
+                        this.elements.navLinks.forEach(l => l.classList.remove('active'));
+                        e.target.classList.add('active');
+                    });
+                });
+                
+                this.elements.homeLink.addEventListener('click', () => this.showView('public'));
+                
+                // Carrito
+                this.elements.cartButton.addEventListener('click', () => this.toggleCart());
+                this.elements.floatingCart.addEventListener('click', () => this.toggleCart());
+                this.elements.closeCart.addEventListener('click', () => this.toggleCart());
+                
+                // Menú móvil
+                this.elements.menuToggle.addEventListener('click', () => {
+                    this.elements.mobileMenu.classList.toggle('hidden');
+                });
+                
+                // Autenticación
+                this.elements.loginButton.addEventListener('click', () => this.showModal('login-modal'));
+                this.elements.mobileLoginButton.addEventListener('click', () => this.showModal('login-modal'));
+                this.elements.logoutButton.addEventListener('click', () => this.handleLogout());
+                this.elements.mobileLogoutButton.addEventListener('click', () => this.handleLogout());
+                
+                // Admin
+                if (this.elements.createRaffleBtn) {
+                    this.elements.createRaffleBtn.addEventListener('click', () => this.openRaffleEditor());
+                }
+                
+                if (this.elements.addWinnerBtn) {
+                    this.elements.addWinnerBtn.addEventListener('click', () => this.openWinnerEditor());
+                }
+                
+                // Backup
+                if (this.elements.downloadBackupBtn) {
+                    this.elements.downloadBackupBtn.addEventListener('click', () => this.downloadBackup());
+                }
+                
+                if (this.elements.restoreBackupBtn) {
+                    this.elements.restoreBackupBtn.addEventListener('click', () => this.elements.restoreFileInput.click());
+                }
+                
+                if (this.elements.restoreFileInput) {
+                    this.elements.restoreFileInput.addEventListener('change', (e) => this.restoreBackup(e));
+                }
+                
+                if (this.elements.autoBackupBtn) {
+                    this.elements.autoBackupBtn.addEventListener('click', () => this.autoBackup());
+                }
+                
+                // Upload de imágenes
+                if (this.elements.imageUploadContainer) {
+                    this.elements.imageUploadContainer.addEventListener('click', () => this.elements.imageUpload.click());
+                }
+                
+                if (this.elements.imageUpload) {
+                    this.elements.imageUpload.addEventListener('change', (e) => this.handleImageUpload(e));
+                }
+                
+                // Selección de números
+                if (this.elements.selectAllSoldBtn) {
+                    this.elements.selectAllSoldBtn.addEventListener('click', () => this.selectAllNumbersAsSold());
+                }
+                
+                if (this.elements.clearSelectedSoldBtn) {
+                    this.elements.clearSelectedSoldBtn.addEventListener('click', () => this.clearSoldNumbersSelection());
+                }
+                
+                // Formularios
+                if (document.getElementById('raffle-form')) {
+                    document.getElementById('raffle-form').addEventListener('submit', (e) => this.saveRaffle(e));
+                }
+                
+                if (document.getElementById('winner-form')) {
+                    document.getElementById('winner-form').addEventListener('submit', (e) => this.saveWinner(e));
+                }
+                
+                if (document.getElementById('login-form')) {
+                    document.getElementById('login-form').addEventListener('submit', (e) => this.handleLogin(e));
+                }
+                
+                // Checkout
+                if (document.getElementById('checkout-button')) {
+                    document.getElementById('checkout-button').addEventListener('click', () => this.checkout());
+                }
+                
+                // Verificación
+                if (this.elements.verifyTicketBtn) {
+                    this.elements.verifyTicketBtn.addEventListener('click', () => this.verifyTicket());
+                }
+                
+                // Botones del modal de vista
+                if (document.getElementById('view-quick-pick')) {
+                    document.getElementById('view-quick-pick').addEventListener('click', () => this.quickPickView());
+                }
+                
+                if (document.getElementById('view-clear-selection')) {
+                    document.getElementById('view-clear-selection').addEventListener('click', () => this.clearViewSelection());
+                }
+                
+                if (document.getElementById('view-add-to-cart')) {
+                    document.getElementById('view-add-to-cart').addEventListener('click', () => this.addToCartFromView());
+                }
+                
+                // Cerrar modales
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.closeAllModals();
+                        this.toggleCart();
+                    });
+                });
+                
+                // Overlay
+                this.elements.overlay.addEventListener('click', () => {
+                    this.closeAllModals();
+                    this.toggleCart();
+                });
+                
+                // Prevenir envío de formularios
+                document.querySelectorAll('form').forEach(form => {
+                    form.addEventListener('submit', (e) => e.preventDefault());
+                });
+            }
+            
+            // ============================================
+            // INICIALIZACIÓN
+            // ============================================
+            async initApp() {
+                this.loading.show('Inicializando aplicación...');
+                
+                try {
+                    // Cargar datos
+                    await this.loadAllData();
+                    
+                    // Actualizar UI
+                    this.updateCartCount();
+                    this.updateBackupTime();
+                    this.updateAdminStats();
+                    
+                    // Verificar si hay usuario guardado
+                    const savedUser = localStorage.getItem('currentUser');
+                    if (savedUser) {
+                        this.state.currentUser = JSON.parse(savedUser);
+                        this.updateAuthUI(true);
+                        
+                        if (this.state.currentUser.role === 'admin') {
+                            this.elements.adminNavLink.style.display = 'block';
+                            this.elements.mobileAdminNavLink.style.display = 'block';
+                            document.getElementById('edit-winners-btn').classList.remove('hidden');
+                        }
+                    }
+                    
+                    this.alert.success('¡Bienvenido!', 'Aplicación cargada correctamente');
+                    
+                } catch (error) {
+                    console.error("Error inicializando app:", error);
+                    this.alert.error('Error', 'Hubo un problema al inicializar la aplicación');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            async loadAllData() {
+                this.state.raffles = this.storage.getRaffles();
+                this.state.winners = this.storage.getWinners();
+                this.state.cart = this.storage.getCart();
+                
+                // Actualizar vistas
+                this.loadRaffles();
+                this.loadWinners();
+                this.loadAdminWinners();
+                this.loadAdminRaffles();
+            }
+            
+            // ============================================
+            // MANEJO DE VISTAS Y MODALES
+            // ============================================
+            showView(view) {
+                if (view === 'admin') {
+                    if (!this.state.currentUser || this.state.currentUser.role !== 'admin') {
+                        this.alert.error('Acceso denegado', 'Debes ser administrador para acceder a esta sección');
+                        return;
+                    }
+                    
+                    this.elements.publicView.classList.remove('active');
+                    this.elements.adminView.classList.add('active');
+                    this.loadAdminRaffles();
+                    this.updateAdminStats();
+                    
+                } else {
+                    this.elements.publicView.classList.add('active');
+                    this.elements.adminView.classList.remove('active');
+                    this.loadRaffles();
+                }
+                
+                this.closeAllModals();
+                this.elements.mobileMenu.classList.add('hidden');
+            }
+            
+            showModal(modalId) {
+                this.closeAllModals();
+                const modal = document.getElementById(modalId);
+                modal.classList.add('active');
+                this.elements.overlay.classList.add('active');
+            }
+            
+            closeAllModals() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                this.elements.overlay.classList.remove('active');
+                this.state.isEditing = false;
+                this.state.isEditingWinner = false;
+                this.state.soldNumbersSelection = [];
+            }
+            
+            toggleCart() {
+                this.elements.cartModal.classList.toggle('active');
+                this.elements.overlay.classList.toggle('active');
+                if (this.elements.cartModal.classList.contains('active')) {
+                    this.updateCartDisplay();
+                }
+            }
+            
+            // ============================================
+            // MANEJO DE SORTEOS
+            // ============================================
+            loadRaffles() {
+                const activeRaffles = this.state.raffles.filter(r => r.status === 'active');
+                this.displayRaffles(activeRaffles);
+            }
+            
+            loadAdminRaffles() {
+                this.displayAdminRaffles(this.state.raffles);
+            }
+            
+            displayRaffles(raffles) {
+                const container = this.elements.rafflesList;
+                container.innerHTML = '';
+                
+                if (raffles.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full text-center p-8">
+                            <i class="fas fa-calendar-times text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-gray-500">No hay sorteos activos en este momento</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                raffles.forEach(raffle => {
+                    const soldCount = raffle.soldNumbers ? raffle.soldNumbers.length : 0;
+                    const progressPercentage = (soldCount / raffle.totalNumbers) * 100;
+                    
+                    const raffleCard = document.createElement('div');
+                    raffleCard.className = 'raffle-card bg-white';
+                    raffleCard.innerHTML = `
+                        <div class="raffle-header">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-xl font-bold truncate">${raffle.name}</h3>
+                                    <p class="text-sm opacity-90 mt-1">${raffle.prize || 'Premio sorpresa'}</p>
+                                </div>
+                                <span class="status-active">Activo</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <img src="${raffle.image}" alt="${raffle.name}" class="w-full h-48 object-cover rounded-lg mb-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold text-lg">$${raffle.price.toFixed(2)}</span>
+                                <span class="text-sm text-gray-600">${raffle.totalNumbers} números</span>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm">Vendidos: ${soldCount} (${progressPercentage.toFixed(0)}%)</span>
+                                    <span class="text-sm">${raffle.totalNumbers - soldCount} disponibles</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progressPercentage}%"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm text-gray-600 mb-6">
+                                <span><i class="fas fa-calendar-alt mr-1"></i> ${new Date(raffle.date).toLocaleDateString()}</span>
+                                <span><i class="fas fa-clock mr-1"></i> ${new Date(raffle.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                            </div>
+                            <button class="w-full btn-primary py-3 rounded-md" onclick="app.openRaffleView('${raffle.id}')">
+                                Participar Ahora
+                            </button>
+                        </div>
+                    `;
+                    
+                    container.appendChild(raffleCard);
+                });
+            }
+            
+            displayAdminRaffles(raffles) {
+                const tableBody = this.elements.adminRafflesTable;
+                tableBody.innerHTML = '';
+                
+                if (raffles.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-gray-500">
+                                No hay sorteos creados aún
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                raffles.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach(raffle => {
+                    const soldCount = raffle.soldNumbers ? raffle.soldNumbers.length : 0;
+                    
+                    let statusBadge = '';
+                    switch(raffle.status) {
+                        case 'active':
+                            statusBadge = '<span class="status-active">Activo</span>';
+                            break;
+                        case 'completed':
+                            statusBadge = '<span class="status-completed">Completado</span>';
+                            break;
+                        case 'upcoming':
+                            statusBadge = '<span class="status-upcoming">Próximo</span>';
+                            break;
+                    }
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-medium">${raffle.name}</td>
+                        <td>${statusBadge}</td>
+                        <td>$${raffle.price.toFixed(2)}</td>
+                        <td>${soldCount}/100 (${((soldCount/100)*100).toFixed(0)}%)</td>
+                        <td>${new Date(raffle.date).toLocaleDateString()}</td>
+                        <td>
+                            <div class="flex space-x-2">
+                                <button onclick="app.openRaffleEditor('${raffle.id}')" class="text-blue-500 hover:text-blue-700">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="app.deleteRaffle('${raffle.id}')" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            openRaffleView(raffleId) {
+                const raffle = this.state.raffles.find(r => r.id === raffleId);
+                if (!raffle) return;
+                
+                this.state.currentRaffle = raffle;
+                this.state.selectedNumbers = [];
+                
+                // Actualizar contenido del modal
+                document.getElementById('view-modal-title').textContent = raffle.name;
+                document.getElementById('view-modal-image').src = raffle.image;
+                document.getElementById('view-modal-description').textContent = raffle.description;
+                document.getElementById('view-modal-date').textContent = new Date(raffle.date).toLocaleString();
+                document.getElementById('view-modal-price').textContent = `$${raffle.price.toFixed(2)}`;
+                document.getElementById('view-modal-prize').textContent = raffle.prize || 'Premio sorpresa';
+                
+                // Actualizar progreso
+                const soldCount = raffle.soldNumbers ? raffle.soldNumbers.length : 0;
+                document.getElementById('view-progress-text').textContent = `${soldCount}/${raffle.totalNumbers}`;
+                document.getElementById('view-progress-fill').style.width = `${(soldCount / raffle.totalNumbers) * 100}%`;
+                
+                // Generar grid de números
+                this.generateViewNumberGrid(raffle);
+                this.updateViewSelectionSummary();
+                
+                // Mostrar modal
+                this.showModal('raffle-view-modal');
+            }
+            
+            generateViewNumberGrid(raffle) {
+                const grid = this.elements.viewNumbersGrid;
+                grid.innerHTML = '';
+                
+                for (let i = 0; i < 100; i++) {
+                    const number = i.toString().padStart(2, '0');
+                    const numberDiv = document.createElement('div');
+                    numberDiv.className = 'raffle-number';
+                    numberDiv.textContent = number;
+                    numberDiv.dataset.number = number;
+                    
+                    // Verificar si el número está vendido
+                    if (raffle.soldNumbers && raffle.soldNumbers.includes(number)) {
+                        numberDiv.classList.add('sold');
+                        numberDiv.style.pointerEvents = 'none';
+                    } 
+                    // Verificar si está reservado
+                    else if (raffle.reservedNumbers && raffle.reservedNumbers.includes(number)) {
+                        numberDiv.classList.add('reserved');
+                        numberDiv.style.pointerEvents = 'none';
+                    }
+                    else {
+                        numberDiv.addEventListener('click', () => this.toggleViewNumberSelection(number));
+                    }
+                    
+                    grid.appendChild(numberDiv);
+                }
+            }
+            
+            toggleViewNumberSelection(number) {
+                const index = this.state.selectedNumbers.indexOf(number);
+                const numberElement = this.elements.viewNumbersGrid.querySelector(`[data-number="${number}"]`);
+                
+                if (index === -1) {
+                    this.state.selectedNumbers.push(number);
+                    numberElement.classList.add('selected');
+                } else {
+                    this.state.selectedNumbers.splice(index, 1);
+                    numberElement.classList.remove('selected');
+                }
+                
+                this.updateViewSelectionSummary();
+            }
+            
+            updateViewSelectionSummary() {
+                document.getElementById('view-selected-count').textContent = this.state.selectedNumbers.length;
+                const total = this.state.selectedNumbers.length * (this.state.currentRaffle?.price || 0);
+                document.getElementById('view-selected-total').textContent = `$${total.toFixed(2)}`;
+            }
+            
+            // ============================================
+            // ADMINISTRACIÓN DE SORTEOS
+            // ============================================
+            openRaffleEditor(raffleId = null) {
+                this.state.isEditing = false;
+                
+                if (raffleId) {
+                    const raffle = this.state.raffles.find(r => r.id === raffleId);
+                    if (!raffle) return;
+                    
+                    this.state.isEditing = true;
+                    document.getElementById('raffle-modal-title').textContent = 'Editar Sorteo';
+                    document.getElementById('raffle-id').value = raffle.id;
+                    document.getElementById('raffle-name').value = raffle.name;
+                    document.getElementById('raffle-price').value = raffle.price;
+                    document.getElementById('raffle-date').value = raffle.date.substring(0, 16);
+                    document.getElementById('raffle-status').value = raffle.status;
+                    document.getElementById('raffle-description').value = raffle.description;
+                    document.getElementById('raffle-prize').value = raffle.prize || '';
+                    document.getElementById('raffle-image-url').value = raffle.image;
+                    document.getElementById('image-preview').src = raffle.image;
+                    document.getElementById('image-preview').classList.add('visible');
+                    
+                    this.generateEditNumberGrid(raffle.soldNumbers || []);
+                } else {
+                    document.getElementById('raffle-modal-title').textContent = 'Nuevo Sorteo';
+                    document.getElementById('raffle-form').reset();
+                    document.getElementById('raffle-id').value = '';
+                    document.getElementById('raffle-date').value = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().substring(0, 16);
+                    document.getElementById('raffle-status').value = 'upcoming';
+                    document.getElementById('raffle-image-url').value = '';
+                    document.getElementById('image-preview').src = '';
+                    document.getElementById('image-preview').classList.remove('visible');
+                    
+                    this.generateEditNumberGrid();
+                }
+                
+                this.showModal('raffle-edit-modal');
+            }
+            
+            generateEditNumberGrid(soldNumbers = []) {
+                const grid = this.elements.numbersGrid;
+                grid.innerHTML = '';
+                this.state.soldNumbersSelection = [...soldNumbers];
+                
+                for (let i = 0; i < 100; i++) {
+                    const number = i.toString().padStart(2, '0');
+                    const numberDiv = document.createElement('div');
+                    numberDiv.className = 'raffle-number';
+                    numberDiv.textContent = number;
+                    numberDiv.dataset.number = number;
+                    
+                    if (this.state.soldNumbersSelection.includes(number)) {
+                        numberDiv.classList.add('sold');
+                    }
+                    
+                    numberDiv.addEventListener('click', () => this.toggleSoldNumberSelection(number));
+                    grid.appendChild(numberDiv);
+                }
+                
+                this.updateSoldCountDisplay();
+            }
+            
+            toggleSoldNumberSelection(number) {
+                const index = this.state.soldNumbersSelection.indexOf(number);
+                const numberElement = this.elements.numbersGrid.querySelector(`[data-number="${number}"]`);
+                
+                if (index === -1) {
+                    this.state.soldNumbersSelection.push(number);
+                    numberElement.classList.add('sold');
+                } else {
+                    this.state.soldNumbersSelection.splice(index, 1);
+                    numberElement.classList.remove('sold');
+                }
+                
+                this.updateSoldCountDisplay();
+            }
+            
+            updateSoldCountDisplay() {
+                this.elements.selectedSoldCount.textContent = this.state.soldNumbersSelection.length;
+            }
+            
+            selectAllNumbersAsSold() {
+                this.state.soldNumbersSelection = [];
+                for (let i = 0; i < 100; i++) {
+                    this.state.soldNumbersSelection.push(i.toString().padStart(2, '0'));
+                }
+                
+                this.elements.numbersGrid.querySelectorAll('.raffle-number').forEach(el => {
+                    el.classList.add('sold');
+                });
+                
+                this.updateSoldCountDisplay();
+            }
+            
+            clearSoldNumbersSelection() {
+                this.state.soldNumbersSelection = [];
+                this.elements.numbersGrid.querySelectorAll('.raffle-number').forEach(el => {
+                    el.classList.remove('sold');
+                });
+                this.updateSoldCountDisplay();
+            }
+            
+            async saveRaffle(e) {
+                e.preventDefault();
+                
+                const raffleData = {
+                    name: document.getElementById('raffle-name').value,
+                    price: parseFloat(document.getElementById('raffle-price').value),
+                    totalNumbers: 100,
+                    date: document.getElementById('raffle-date').value,
+                    status: document.getElementById('raffle-status').value,
+                    description: document.getElementById('raffle-description').value,
+                    prize: document.getElementById('raffle-prize').value || '',
+                    image: document.getElementById('raffle-image-url').value || 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                    soldNumbers: this.state.soldNumbersSelection,
+                    reservedNumbers: [],
+                    updatedAt: new Date().toISOString()
+                };
+                
+                if (!raffleData.image) {
+                    this.alert.error('Error', 'Por favor sube una imagen para el sorteo');
+                    return;
+                }
+                
+                this.loading.show('Guardando sorteo...');
+                
+                try {
+                    const raffleId = document.getElementById('raffle-id').value;
+                    
+                    if (this.state.isEditing && raffleId) {
+                        raffleData.id = raffleId;
+                        const existingRaffle = this.storage.getRaffle(raffleId);
+                        if (existingRaffle) {
+                            raffleData.createdAt = existingRaffle.createdAt;
+                        }
+                    } else {
+                        raffleData.id = Date.now().toString();
+                        raffleData.createdAt = new Date().toISOString();
+                    }
+                    
+                    this.storage.saveRaffle(raffleData);
+                    
+                    // Actualizar estado local
+                    this.state.raffles = this.storage.getRaffles();
+                    
+                    this.closeAllModals();
+                    this.loadAdminRaffles();
+                    this.updateAdminStats();
+                    
+                    if (raffleData.status === 'active') {
+                        this.loadRaffles();
+                    }
+                    
+                    this.alert.success('¡Éxito!', 'Sorteo guardado exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error guardando sorteo:", error);
+                    this.alert.error('Error', 'No se pudo guardar el sorteo');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            async deleteRaffle(raffleId) {
+                try {
+                    const confirmDelete = confirm('¿Estás seguro de que quieres eliminar este sorteo? Esta acción no se puede deshacer.');
+                    if (!confirmDelete) return;
+                    
+                    this.loading.show('Eliminando sorteo...');
+                    
+                    this.storage.deleteRaffle(raffleId);
+                    this.state.raffles = this.storage.getRaffles();
+                    
+                    await Promise.all([
+                        this.loadAdminRaffles(),
+                        this.loadRaffles()
+                    ]);
+                    
+                    this.updateAdminStats();
+                    
+                    this.alert.success('¡Éxito!', 'Sorteo eliminado exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error eliminando sorteo:", error);
+                    this.alert.error('Error', 'No se pudo eliminar el sorteo');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            // ============================================
+            // MANEJO DE GANADORES
+            // ============================================
+            loadWinners() {
+                this.displayWinners(this.state.winners);
+            }
+            
+            loadAdminWinners() {
+                this.displayAdminWinners(this.state.winners);
+            }
+            
+            displayWinners(winners) {
+                const container = this.elements.winnersList;
+                container.innerHTML = '';
+                
+                winners.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(winner => {
+                    const winnerCard = document.createElement('div');
+                    winnerCard.className = 'flex bg-gradient-to-r from-red-50 to-red-100 rounded-lg overflow-hidden p-4 border border-red-200';
+                    winnerCard.innerHTML = `
+                        <div class="flex-shrink-0">
+                            <div class="bg-red-500 w-16 h-16 rounded-full flex items-center justify-center text-white text-3xl">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="font-bold text-lg">${winner.name}</h3>
+                            <p class="text-gray-600 text-sm mb-1">${winner.prize}</p>
+                            <p class="text-gray-500 text-xs">Número ganador: <span class="font-bold text-red-600">${winner.number.padStart(2, '0')}</span></p>
+                            <p class="text-gray-500 text-xs">Fecha: ${new Date(winner.date).toLocaleDateString()}</p>
+                            ${winner.verification ? `
+                                <a href="${winner.verification}" target="_blank" class="text-xs text-blue-500 hover:text-blue-700 mt-1 inline-block">
+                                    <i class="fas fa-external-link-alt mr-1"></i>Ver comprobante
+                                </a>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    container.appendChild(winnerCard);
+                });
+            }
+            
+            displayAdminWinners(winners) {
+                const tableBody = this.elements.winnersAdminTable;
+                tableBody.innerHTML = '';
+                
+                if (winners.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-gray-500">
+                                No hay ganadores registrados
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                winners.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(winner => {
+                    const verificationBadge = winner.verification ? 
+                        '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Verificado</span>' :
+                        '<span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">Por verificar</span>';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-medium">${winner.name}</td>
+                        <td>${winner.prize}</td>
+                        <td>${winner.number.padStart(2, '0')}</td>
+                        <td>${new Date(winner.date).toLocaleDateString()}</td>
+                        <td>${verificationBadge}</td>
+                        <td>
+                            <div class="flex space-x-2">
+                                <button onclick="app.openWinnerEditor('${winner.id}')" class="text-blue-500 hover:text-blue-700">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="app.deleteWinner('${winner.id}')" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            openWinnerEditor(winnerId = null) {
+                this.state.isEditingWinner = false;
+                
+                if (winnerId) {
+                    const winner = this.state.winners.find(w => w.id === winnerId);
+                    if (!winner) return;
+                    
+                    this.state.isEditingWinner = true;
+                    document.getElementById('winner-modal-title').textContent = 'Editar Ganador';
+                    document.getElementById('winner-id').value = winner.id;
+                    document.getElementById('winner-name').value = winner.name;
+                    document.getElementById('winner-prize').value = winner.prize;
+                    document.getElementById('winner-number').value = winner.number;
+                    document.getElementById('winner-date').value = winner.date;
+                    document.getElementById('winner-verification').value = winner.verification || '';
+                    document.getElementById('winner-image-url').value = winner.image || '';
+                    
+                    if (winner.image) {
+                        document.getElementById('winner-image-preview').src = winner.image;
+                        document.getElementById('winner-image-preview').classList.add('visible');
+                    }
+                } else {
+                    document.getElementById('winner-modal-title').textContent = 'Nuevo Ganador';
+                    document.getElementById('winner-form').reset();
+                    document.getElementById('winner-id').value = '';
+                    document.getElementById('winner-date').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('winner-image-url').value = '';
+                    document.getElementById('winner-image-preview').src = '';
+                    document.getElementById('winner-image-preview').classList.remove('visible');
+                }
+                
+                this.showModal('winner-edit-modal');
+            }
+            
+            async saveWinner(e) {
+                e.preventDefault();
+                
+                const winnerData = {
+                    name: document.getElementById('winner-name').value,
+                    prize: document.getElementById('winner-prize').value,
+                    number: document.getElementById('winner-number').value,
+                    date: document.getElementById('winner-date').value,
+                    verification: document.getElementById('winner-verification').value || '',
+                    image: document.getElementById('winner-image-url').value || '',
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.loading.show('Guardando ganador...');
+                
+                try {
+                    const winnerId = document.getElementById('winner-id').value;
+                    
+                    if (this.state.isEditingWinner && winnerId) {
+                        winnerData.id = winnerId;
+                        const existingWinner = this.state.winners.find(w => w.id === winnerId);
+                        if (existingWinner) {
+                            winnerData.createdAt = existingWinner.createdAt;
+                        }
+                    } else {
+                        winnerData.id = Date.now().toString();
+                        winnerData.createdAt = new Date().toISOString();
+                    }
+                    
+                    this.storage.saveWinner(winnerData);
+                    this.state.winners = this.storage.getWinners();
+                    
+                    this.closeAllModals();
+                    await Promise.all([this.loadWinners(), this.loadAdminWinners()]);
+                    
+                    this.alert.success('¡Éxito!', 'Ganador guardado exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error guardando ganador:", error);
+                    this.alert.error('Error', 'No se pudo guardar el ganador');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            async deleteWinner(winnerId) {
+                try {
+                    const confirmDelete = confirm('¿Estás seguro de que quieres eliminar este ganador?');
+                    if (!confirmDelete) return;
+                    
+                    this.loading.show('Eliminando ganador...');
+                    
+                    this.storage.deleteWinner(winnerId);
+                    this.state.winners = this.storage.getWinners();
+                    
+                    await Promise.all([this.loadWinners(), this.loadAdminWinners()]);
+                    
+                    this.alert.success('¡Éxito!', 'Ganador eliminado exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error eliminando ganador:", error);
+                    this.alert.error('Error', 'No se pudo eliminar el ganador');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            // ============================================
+            // MANEJO DE CARRITO
+            // ============================================
+            addToCartFromView() {
+                if (!this.state.currentRaffle || this.state.selectedNumbers.length === 0) {
+                    this.alert.warning('Carrito vacío', 'Selecciona al menos un número para agregar al carrito');
+                    return;
+                }
+                
+                // Verificar disponibilidad
+                const unavailableNumbers = this.state.selectedNumbers.filter(num => 
+                    this.state.currentRaffle.soldNumbers?.includes(num) || 
+                    this.state.currentRaffle.reservedNumbers?.includes(num)
+                );
+                
+                if (unavailableNumbers.length > 0) {
+                    this.alert.error('Números no disponibles', `Los siguientes números ya no están disponibles: ${unavailableNumbers.join(', ')}`);
+                    return;
+                }
+                
+                const cartItem = {
+                    raffleId: this.state.currentRaffle.id,
+                    raffleName: this.state.currentRaffle.name,
+                    price: this.state.currentRaffle.price,
+                    numbers: [...this.state.selectedNumbers],
+                    total: this.state.selectedNumbers.length * this.state.currentRaffle.price,
+                    image: this.state.currentRaffle.image,
+                    timestamp: Date.now()
+                };
+                
+                this.state.cart.push(cartItem);
+                this.saveCart();
+                this.updateCartCount();
+                
+                this.alert.success('¡Añadido!', `${this.state.selectedNumbers.length} número(s) agregado(s) al carrito`);
+                
+                this.state.selectedNumbers = [];
+                this.closeAllModals();
+            }
+            
+            updateCartCount() {
+                const totalItems = this.state.cart.reduce((sum, item) => sum + item.numbers.length, 0);
+                this.elements.cartCount.textContent = totalItems;
+                this.elements.floatingCartCount.textContent = totalItems;
+                this.storage.saveCart(this.state.cart);
+            }
+            
+            updateCartDisplay() {
+                const container = this.elements.cartItems;
+                container.innerHTML = '';
+                
+                if (this.state.cart.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-8">Tu carrito está vacío</p>';
+                    this.elements.cartTotal.textContent = '$0';
+                    return;
+                }
+                
+                let total = 0;
+                
+                this.state.cart.forEach((item, index) => {
+                    total += item.total;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'flex items-center mb-4 pb-4 border-b';
+                    cartItem.innerHTML = `
+                        <img src="${item.image}" alt="${item.raffleName}" class="w-16 h-16 object-cover rounded mr-4">
+                        <div class="flex-grow">
+                            <h4 class="font-bold">${item.raffleName}</h4>
+                            <p class="text-sm text-gray-600">${item.numbers.length} número(s)</p>
+                            <p class="text-sm text-gray-600">Números: ${item.numbers.sort((a,b) => parseInt(a) - parseInt(b)).join(', ')}</p>
+                            <p class="font-bold text-red-600">$${item.total.toFixed(2)}</p>
+                        </div>
+                        <button class="text-red-500 hover:text-red-700 remove-item" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    container.appendChild(cartItem);
+                });
+                
+                this.elements.cartTotal.textContent = `$${total.toFixed(2)}`;
+                
+                // Agregar eventos a botones de eliminar
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.closest('button').dataset.index);
+                        this.removeFromCart(index);
+                    });
+                });
+            }
+            
+            removeFromCart(index) {
+                this.state.cart.splice(index, 1);
+                this.saveCart();
+                this.updateCartCount();
+                this.updateCartDisplay();
+            }
+            
+            saveCart() {
+                this.storage.saveCart(this.state.cart);
+            }
+            
+            async checkout() {
+                if (this.state.cart.length === 0) {
+                    this.alert.warning('Carrito vacío', 'Agrega números al carrito antes de proceder al pago');
+                    return;
+                }
+                
+                // Confirmar compra
+                const confirmPurchase = confirm('¿Estás seguro de que quieres proceder con la compra? Serás redirigido a WhatsApp.');
+                if (!confirmPurchase) return;
+                
+                const phoneNumber = "573215714548";
+                let message = "¡Hola Bomba Sorteos! 👋\n\n";
+                message += "Quiero comprar los siguientes números:\n\n";
+                
+                this.state.cart.forEach(item => {
+                    message += `🎯 *${item.raffleName}*\n`;
+                    message += `💰 Precio por número: $${item.price.toFixed(2)}\n`;
+                    message += `🔢 Números: ${item.numbers.sort((a,b) => parseInt(a) - parseInt(b)).join(', ')}\n`;
+                    message += `💵 Subtotal: $${item.total.toFixed(2)}\n\n`;
+                });
+                
+                const total = this.state.cart.reduce((sum, item) => sum + item.total, 0);
+                message += `✨ *TOTAL A PAGAR: $${total.toFixed(2)}* ✨\n\n`;
+                message += "Por favor confírmame la disponibilidad de los números y cómo proceder con el pago. ¡Gracias!";
+                
+                // Marcar números como vendidos
+                await this.markNumbersAsSold();
+                
+                // Limpiar carrito
+                this.state.cart = [];
+                this.saveCart();
+                this.updateCartCount();
+                this.updateCartDisplay();
+                this.toggleCart();
+                
+                // Redirigir a WhatsApp
+                const whatsappUrl = `https://wa.link/26kdam?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            }
+            
+            async markNumbersAsSold() {
+                try {
+                    for (const item of this.state.cart) {
+                        const raffle = this.state.raffles.find(r => r.id === item.raffleId);
+                        if (raffle) {
+                            const soldNumbers = [...new Set([...(raffle.soldNumbers || []), ...item.numbers])];
+                            raffle.soldNumbers = soldNumbers;
+                            raffle.updatedAt = new Date().toISOString();
+                            
+                            this.storage.saveRaffle(raffle);
+                        }
+                    }
+                    
+                    // Actualizar lista de sorteos
+                    this.state.raffles = this.storage.getRaffles();
+                    await Promise.all([this.loadRaffles(), this.loadAdminRaffles()]);
+                    
+                } catch (error) {
+                    console.error("Error marcando números como vendidos:", error);
+                }
+            }
+            
+            // ============================================
+            // AUTENTICACIÓN
+            // ============================================
+            async handleLogin(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                this.loading.show('Iniciando sesión...');
+                
+                try {
+                    const user = this.storage.getUserByEmail(email);
+                    
+                    if (user && user.password === password) {
+                        this.state.currentUser = {
+                            id: user.id,
+                            email: user.email,
+                            role: user.role,
+                            name: user.name
+                        };
+                        
+                        localStorage.setItem('currentUser', JSON.stringify(this.state.currentUser));
+                        this.updateAuthUI(true);
+                        
+                        if (user.role === 'admin') {
+                            this.elements.adminNavLink.style.display = 'block';
+                            this.elements.mobileAdminNavLink.style.display = 'block';
+                            document.getElementById('edit-winners-btn').classList.remove('hidden');
+                        }
+                        
+                        this.closeAllModals();
+                        this.alert.success('¡Bienvenido!', 'Has iniciado sesión exitosamente');
+                        
+                    } else {
+                        throw new Error('Credenciales incorrectas');
+                    }
+                    
+                } catch (error) {
+                    console.error("Error en login:", error);
+                    this.alert.error('Error', error.message || 'Credenciales incorrectas');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            async handleLogout() {
+                const confirmLogout = confirm('¿Estás seguro de que quieres salir?');
+                if (!confirmLogout) return;
+                
+                this.loading.show('Cerrando sesión...');
+                
+                try {
+                    this.state.currentUser = null;
+                    localStorage.removeItem('currentUser');
+                    this.updateAuthUI(false);
+                    
+                    // Volver a vista pública
+                    this.showView('public');
+                    
+                    this.alert.success('Sesión cerrada', 'Has cerrado sesión exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error cerrando sesión:", error);
+                    this.alert.error('Error', 'No se pudo cerrar sesión');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            updateAuthUI(isLoggedIn) {
+                if (isLoggedIn && this.state.currentUser) {
+                    this.elements.loginButton.style.display = 'none';
+                    this.elements.logoutButton.style.display = 'block';
+                    this.elements.mobileLoginButton.style.display = 'none';
+                    this.elements.mobileLogoutButton.style.display = 'block';
+                    
+                    this.elements.loginButton.innerHTML = `<i class="fas fa-user mr-2"></i>${this.state.currentUser.name || this.state.currentUser.email}`;
+                    this.elements.mobileLoginButton.innerHTML = `<i class="fas fa-user mr-2"></i>${this.state.currentUser.name || this.state.currentUser.email}`;
+                    
+                } else {
+                    this.elements.loginButton.style.display = 'block';
+                    this.elements.logoutButton.style.display = 'none';
+                    this.elements.mobileLoginButton.style.display = 'block';
+                    this.elements.mobileLogoutButton.style.display = 'none';
+                    
+                    this.elements.loginButton.innerHTML = '<i class="fas fa-user mr-2"></i>Ingresar';
+                    this.elements.mobileLoginButton.innerHTML = '<i class="fas fa-user mr-2"></i>Ingresar';
+                    
+                    // Ocultar enlaces de admin
+                    this.elements.adminNavLink.style.display = 'none';
+                    this.elements.mobileAdminNavLink.style.display = 'none';
+                }
+            }
+            
+            // ============================================
+            // BACKUP Y RESTAURACIÓN
+            // ============================================
+            downloadBackup() {
+                this.loading.show('Generando backup...');
+                
+                try {
+                    const backupData = this.storage.exportAllData();
+                    const dataStr = JSON.stringify(backupData, null, 2);
+                    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                    const fileName = `backup-bomba-sorteos-${new Date().toISOString().split('T')[0]}.json`;
+                    
+                    const link = document.createElement('a');
+                    link.setAttribute('href', dataUri);
+                    link.setAttribute('download', fileName);
+                    link.click();
+                    
+                    // Actualizar tiempo de backup
+                    this.storage.updateLastBackup();
+                    this.updateBackupTime();
+                    
+                    this.alert.success('¡Éxito!', 'Backup descargado exitosamente');
+                    
+                } catch (error) {
+                    console.error("Error generando backup:", error);
+                    this.alert.error('Error', 'No se pudo generar el backup');
+                } finally {
+                    this.loading.hide();
+                }
+            }
+            
+            restoreBackup(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const confirmRestore = confirm('¿Estás seguro de que quieres restaurar este backup? Esto sobrescribirá todos los datos actuales.');
+                if (!confirmRestore) {
+                    event.target.value = '';
+                    return;
+                }
+                
+                this.loading.show('Restaurando backup...');
+                
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const backupData = JSON.parse(e.target.result);
+                        
+                        // Validar estructura
+                        if (!backupData.raffles || !backupData.winners) {
+                            throw new Error('Formato de backup inválido');
+                        }
+                        
+                        // Restaurar datos
+                        this.storage.importAllData(backupData);
+                        
+                        // Recargar datos
+                        await this.loadAllData();
+                        this.updateAdminStats();
+                        this.updateCartCount();
+                        
+                        this.alert.success('¡Éxito!', 'Backup restaurado exitosamente');
+                        
+                    } catch (error) {
+                        console.error("Error restaurando backup:", error);
+                        this.alert.error('Error', error.message || 'No se pudo restaurar el backup');
+                    } finally {
+                        this.loading.hide();
+                        event.target.value = '';
+                    }
+                };
+                
+                reader.readAsText(file);
+            }
+            
+            autoBackup() {
+                // Guardar estado actual
+                this.storage.saveCart(this.state.cart);
+                this.storage.updateLastBackup();
+                this.updateBackupTime();
+                
+                this.alert.success('Backup automático', 'Datos guardados localmente');
+            }
+            
+            updateBackupTime() {
+                const lastBackup = this.storage.getLastBackup();
+                if (lastBackup) {
+                    const date = new Date(lastBackup);
+                    this.elements.lastBackupTime.textContent = date.toLocaleString();
+                }
+            }
+            
+            // ============================================
+            // ESTADÍSTICAS
+            // ============================================
+            updateAdminStats() {
+                const activeRaffles = this.state.raffles.filter(r => r.status === 'active').length;
+                const totalRevenue = this.state.raffles.reduce((sum, r) => {
+                    const soldCount = r.soldNumbers ? r.soldNumbers.length : 0;
+                    return sum + (soldCount * r.price);
+                }, 0);
+                const totalSoldNumbers = this.state.raffles.reduce((sum, r) => sum + (r.soldNumbers ? r.soldNumbers.length : 0), 0);
+                
+                this.elements.totalRaffles.textContent = this.state.raffles.length;
+                this.elements.salesToday.textContent = `$${totalRevenue.toFixed(2)}`;
+                this.elements.activeUsers.textContent = activeRaffles;
+                this.elements.soldNumbers.textContent = totalSoldNumbers;
+            }
+            
+            // ============================================
+            // VERIFICACIÓN DE TICKETS
+            // ============================================
+            verifyTicket() {
+                const ticketId = document.getElementById('ticket-id').value.trim();
+                
+                if (!ticketId) {
+                    this.showVerificationResult('Por favor ingresa un ID de ticket', 'error');
+                    return;
+                }
+                
+                const isValid = ticketId.startsWith('BS-');
+                
+                if (isValid) {
+                    this.showVerificationResult(`
+                        <div class="bg-green-50 border border-green-200 rounded-md p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-check-circle text-green-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-green-800">¡Ticket Válido!</h3>
+                                    <div class="mt-2 text-sm text-green-700">
+                                        <p>ID: <strong>${ticketId}</strong></p>
+                                        <p>Estado: <span class="font-bold">Activo</span></p>
+                                        <p>Sorteo: <span class="font-bold">iPhone 15 Pro Max</span></p>
+                                        <p>Números: <span class="font-bold">15, 42, 78</span></p>
+                                        <p>Fecha de compra: <span class="font-bold">10/04/2025</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `, 'success');
+                } else {
+                    this.showVerificationResult(`
+                        <div class="bg-red-50 border border-red-200 rounded-md p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-exclamation-circle text-red-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800">Ticket No Válido</h3>
+                                    <div class="mt-2 text-sm text-red-700">
+                                        <p>El ID <strong>${ticketId}</strong> no es válido o ha expirado.</p>
+                                        <p class="mt-1">Por favor verifica el ID e intenta nuevamente.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `, 'error');
+                }
+            }
+            
+            showVerificationResult(content, type) {
+                this.elements.verificationResult.innerHTML = content;
+                this.elements.verificationResult.classList.remove('hidden');
+                this.elements.verificationResult.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // ============================================
+            // FUNCIONES AUXILIARES
+            // ============================================
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                if (!file.type.match('image.*')) {
+                    this.alert.error('Error', 'Por favor selecciona una imagen válida');
+                    return;
+                }
+                
+                this.loading.show('Subiendo imagen...');
+                
+                try {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const imageUrl = e.target.result;
+                        
+                        document.getElementById('raffle-image-url').value = imageUrl;
+                        document.getElementById('image-preview').src = imageUrl;
+                        document.getElementById('image-preview').classList.add('visible');
+                        
+                        this.loading.hide();
+                    };
+                    
+                    reader.readAsDataURL(file);
+                    
+                } catch (error) {
+                    console.error("Error subiendo imagen:", error);
+                    this.alert.error('Error', 'No se pudo subir la imagen');
+                    this.loading.hide();
+                }
+            }
+            
+            quickPickView() {
+                if (!this.state.currentRaffle) return;
+                
+                // Limpiar selección actual
+                this.state.selectedNumbers.forEach(number => {
+                    const element = this.elements.viewNumbersGrid.querySelector(`[data-number="${number}"]`);
+                    if (element) element.classList.remove('selected');
+                });
+                
+                this.state.selectedNumbers = [];
+                
+                // Obtener números disponibles
+                const availableNumbers = [];
+                for (let i = 0; i < 100; i++) {
+                    const number = i.toString().padStart(2, '0');
+                    if ((!this.state.currentRaffle.soldNumbers || !this.state.currentRaffle.soldNumbers.includes(number)) &&
+                        (!this.state.currentRaffle.reservedNumbers || !this.state.currentRaffle.reservedNumbers.includes(number))) {
+                        availableNumbers.push(number);
+                    }
+                }
+                
+                // Seleccionar 5 números aleatorios
+                for (let i = 0; i < Math.min(5, availableNumbers.length); i++) {
+                    const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+                    const number = availableNumbers[randomIndex];
+                    this.state.selectedNumbers.push(number);
+                    availableNumbers.splice(randomIndex, 1);
+                    
+                    const element = this.elements.viewNumbersGrid.querySelector(`[data-number="${number}"]`);
+                    if (element) element.classList.add('selected');
+                }
+                
+                this.updateViewSelectionSummary();
+            }
+            
+            clearViewSelection() {
+                this.state.selectedNumbers.forEach(number => {
+                    const element = this.elements.viewNumbersGrid.querySelector(`[data-number="${number}"]`);
+                    if (element) element.classList.remove('selected');
+                });
+                this.state.selectedNumbers = [];
+                this.updateViewSelectionSummary();
+            }
+            
+            scrollToRaffles() {
+                document.getElementById('sorteos-destacados').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }
+        }
+
+        // ============================================
+        // INICIALIZAR APLICACIÓN
+        // ============================================
+        let app;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new BombaSorteosApp();
+            
+            // Hacer app disponible globalmente para los eventos onclick
+            window.app = app;
+            
+            // Función global para scroll
+            window.scrollToRaffles = () => app.scrollToRaffles();
+        });
+
+    </script>
+</body>
+</html>
